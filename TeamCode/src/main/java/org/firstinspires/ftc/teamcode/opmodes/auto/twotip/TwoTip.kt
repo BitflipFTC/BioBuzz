@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode
+package org.firstinspires.ftc.teamcode.opmodes.auto.twotip
 
 import com.pedropathing.api.Paths
 import com.pedropathing.api.PoseFactory
@@ -13,6 +13,8 @@ import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.ivy.pedro.PedroCommands.follow
 import com.qualcomm.hardware.lynx.LynxModule
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode
+import org.firstinspires.ftc.teamcode.Alliance
+import org.firstinspires.ftc.teamcode.OpModeStorage
 import org.firstinspires.ftc.teamcode.pedro.Constants
 import org.firstinspires.ftc.teamcode.subsystems.Flowertake
 import org.firstinspires.ftc.teamcode.subsystems.Gate
@@ -33,6 +35,8 @@ open class TwoTip(val alliance: Alliance) : LinearOpMode() {
     lateinit var lineupFlowertake              : Pose
     lateinit var flowerIntake                  : Pose
     lateinit var driveBackFromFlowertakeControl: Pose
+    lateinit var driveToFlower2                : Pose
+    lateinit var flowerIntake2                 : Pose
     lateinit var parkPose                      : Pose
 
     lateinit var gate : Gate
@@ -43,13 +47,16 @@ open class TwoTip(val alliance: Alliance) : LinearOpMode() {
 
     // Autonomous routine
     fun autoRoutine(): Command = sequential(
+        instant{flowertake.up()},
+        instant {turret.degrees = 85.0},
         instant {intake.on()},
         instant { shooter.setTargetState(turret.shooterDistance)},
         waitMs(2000.0),
         shoot(),
-        follow(follower, gardenIntake()),
+        follow(follower, gardenIntake()).raceWith(waitMs(2000.0)),
         waitMs(500.0),
-        instant {shooter.targetFlywheelRPM = 3100.0},
+        instant {shooter.targetFlywheelRPM = 3150.0},
+        instant {turret.degrees = 30.0},
         follow(follower, driveToOtherHive()),
         shoot(),
         instant { flowertake.down() },
@@ -58,6 +65,19 @@ open class TwoTip(val alliance: Alliance) : LinearOpMode() {
         waitMs(1500.0),
         follow(follower, drivebackagain()),
         instant { flowertake.up() },
+        shoot(),
+        follow(follower, driveToFlower2()),
+        instant {flowertake.down()},
+        waitMs(2000.0),
+        follow(follower, intakeFlower2()).raceWith(waitMs(500.0)),
+        waitMs(1500.0),
+        (
+            sequential(
+                waitMs(2000.0),
+                instant{flowertake.up()}
+            )
+        ).proxy(),
+        follow(follower, shoot3()),
         shoot(),
         follow(follower, parque())
     )
@@ -78,7 +98,7 @@ open class TwoTip(val alliance: Alliance) : LinearOpMode() {
         intake = Intake(hardwareMap, telemetry)
         flowertake = Flowertake(hardwareMap, telemetry)
         turret = Turret(hardwareMap, telemetry)
-        Turret.USE_SOTM = false
+        Turret.USE_SOTM = true
         follower = Constants.create(hardwareMap)
 
         val subsystems = listOf(gate, shooter, intake, flowertake, turret)
@@ -88,17 +108,21 @@ open class TwoTip(val alliance: Alliance) : LinearOpMode() {
         }
 
         val yStart  = 133.0
-        val yHive   = 22.0
+        val yHive   = 12.0
         val xFlower = 94.0
-        val xHiveShoot = 106.0
+        val xHiveShoot = 102.0
+        val yflower2 = 94.0
+        val xflower2 = 130.0
 
         start                          = poseFactory.of( 83.0,  yStart,  0.0)
-        gardenIntakeEnd                = poseFactory.of(131.5,  yStart,  0.0)
+        gardenIntakeEnd                = poseFactory.of(134.0,  yStart,  0.0)
         driveToOtherHiveControl1       = poseFactory.of(xHiveShoot,  yStart,  0.0)
         otherHiveShoot                 = poseFactory.of(xHiveShoot,  yHive,   270.0)
-        lineupFlowertake               = poseFactory.of(xFlower, yHive,   270.0)
+        lineupFlowertake               = poseFactory.of(xFlower, 22.0,   270.0)
         flowerIntake                   = poseFactory.of(xFlower,  11.5,   270.0)
-        driveBackFromFlowertakeControl = poseFactory.of(xFlower, yHive,   0.0)
+        driveBackFromFlowertakeControl = poseFactory.of(xFlower, 22.0,   0.0)
+        driveToFlower2 = poseFactory.of(xHiveShoot, yflower2, 0.0)
+        flowerIntake2 = poseFactory.of(xflower2, yflower2, 0.0)
         parkPose                       = poseFactory.of(132.0,  20.0,   270.0)
         follower.setPose(start)
         follower.update()
@@ -112,7 +136,7 @@ open class TwoTip(val alliance: Alliance) : LinearOpMode() {
         val allHubs = hardwareMap.getAll(LynxModule::class.java)
         allHubs.forEach { hub -> hub.bulkCachingMode = LynxModule.BulkCachingMode.MANUAL }
 
-        turret.trackGoalCommand.schedule()
+//        turret.trackGoalCommand.schedule()
         shooter.targetFlywheelRPM = 3060.0
 
         schedule(autoRoutine())
@@ -152,6 +176,12 @@ open class TwoTip(val alliance: Alliance) : LinearOpMode() {
     fun Flowerintake(): Path = Paths.line(lineupFlowertake, flowerIntake).tangent()
 
     fun drivebackagain(): Path = Paths.curve(flowerIntake, driveBackFromFlowertakeControl, otherHiveShoot).linear(flowerIntake, otherHiveShoot)
+
+    fun driveToFlower2(): Path = Paths.line(otherHiveShoot, driveToFlower2).linear(otherHiveShoot, driveToFlower2)
+
+    fun intakeFlower2() : Path = Paths.line(driveToFlower2, flowerIntake2).tangent()
+
+    fun shoot3() : Path = Paths.curve(flowerIntake2, driveToFlower2, otherHiveShoot).linear(flowerIntake2, otherHiveShoot)
 
     fun parque(): Path = Paths.line(otherHiveShoot, parkPose).constant(parkPose)
 }

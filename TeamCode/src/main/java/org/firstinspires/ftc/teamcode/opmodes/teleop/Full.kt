@@ -60,8 +60,8 @@ class Full : LinearOpMode() {
             factory.mirrorAroundPoint(70.75, 70.75)
         }
 
-        val startPos = factory.of(83.0, 132.0, 270.0)
-        val oppositePos = factory.of(83.0, 9.5, 90.0)
+        val startPos = factory.of(83.0, 132.0, 90.0)
+        val oppositePos = factory.of(83.0, 9.5, 270.0)
 
         telemetry =
             JoinedTelemetry(PanelsTelemetry.ftcTelemetry, TelemetryImplUpstreamSubmission(this))

@@ -112,7 +112,7 @@ class Turret(hardwareMap: HardwareMap, telemetry: Telemetry) :
         // Turret angle change per degree of servo rotation (turret_deg / servo_deg).
         // Example: a 24T servo pinion driving a 48T turret gear is 0.5.
         // Change when: gearing is added or changed between the servos and turret.
-        private const val TURRET_GEAR_RATIO = 1.015625
+        private const val TURRET_GEAR_RATIO = 0.9935897
 
         // Full servo travel from position 0.0 to 1.0.
         // Change when: the servo is not actually 320 degrees.

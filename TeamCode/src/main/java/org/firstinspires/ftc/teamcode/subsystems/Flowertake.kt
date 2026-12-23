@@ -9,13 +9,15 @@ class Flowertake(hardwareMap: HardwareMap, telemetry: Telemetry) :
     Subsystem(hardwareMap, telemetry) {
 
     enum class Mode(val position: Double) {
-        DOWN(0.0),
-        UP(0.6)
+        DOWN(0.53),
+        UP(0.63)
     }
 
     private val servo = ServoEx("flower")
 
     init {
+        servo.scaleRange(0.05,0.95) // accounts for hardware tester using pwm 600-2400 and my code using 500-2500
+        servo.cacheTolerance = 0.0001
         up()
     }
 

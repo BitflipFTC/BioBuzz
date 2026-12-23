@@ -14,7 +14,7 @@ class Shooter(hardwareMap: HardwareMap, telemetry: Telemetry) : Subsystem(hardwa
 
     companion object {
         @JvmField
-        var gain = 0.01
+        var gain = 0.0005
 
         // Flywheel geometry. The empirical distance/RPM and distance/time-in-air
         // tables were measured with this flywheel, so they already include its
