@@ -83,7 +83,7 @@ open class TwoTip(val alliance: Alliance) : LinearOpMode() {
     )
 
     fun shoot(): Command = sequential(
-        instant{intake.transfer() },
+        instant{intake.on() },
         waitMs(250.0),
         instant {gate.open()},
         waitMs(1000.0),

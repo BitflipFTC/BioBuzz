@@ -7,8 +7,8 @@ import org.firstinspires.ftc.robotcore.external.Telemetry
 class Gate(hardwareMap: HardwareMap, telemetry: Telemetry) : Subsystem(hardwareMap, telemetry) {
 
     enum class State(val position: Double) {
-        OPEN(0.375),
-        CLOSED(0.5)
+        OPEN(0.64),
+        CLOSED(0.46)
     }
 
     private val servo: ServoEx = ServoEx("gate")
@@ -19,6 +19,7 @@ class Gate(hardwareMap: HardwareMap, telemetry: Telemetry) : Subsystem(hardwareM
         }
 
     init {
+        servo.scaleRange(0.05, 0.95) // hardware tester 600-2400 whereas this is 500-2500
         close()
     }
 

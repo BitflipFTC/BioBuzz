@@ -13,13 +13,11 @@ class Intake(hardwareMap: HardwareMap, telemetry: Telemetry) : Subsystem(hardwar
 
     enum class Mode(val power: Double) {
         OFF(0.0),
-        SHOOTING(0.9),
-        ON(0.9),
+        ON(1.0),
         REVERSED(-0.5)
     }
 
-    private val motorL = MotorEx("intakeL").zeroed().float().reverse()
-    private val motorR = MotorEx("intakeR").zeroed().float()
+    private val motor = MotorEx("intake").zeroed().float()
 
     private val currentTimer = ElapsedTime()
 
@@ -27,12 +25,11 @@ class Intake(hardwareMap: HardwareMap, telemetry: Telemetry) : Subsystem(hardwar
     var mode = Mode.OFF
         set(newMode) {
             field = newMode
-            motorL.power = newMode.power
-            motorR.power = newMode.power
+            motor.power = newMode.power
         }
 
     init {
-        motorL.setCurrentAlert(2.0)
+        motor.setCurrentAlert(4.5)
         currentTimer.reset()
     }
 
@@ -43,32 +40,24 @@ class Intake(hardwareMap: HardwareMap, telemetry: Telemetry) : Subsystem(hardwar
             if (reversed) mode = Mode.REVERSED
         }
 
-//        if (!isOverCurrent && motorL.getCurrent() >= 1.8 && mode == Mode.ON) {
-//            isOverCurrent = true
-//            currentTimer.reset()
-//        }
-//
-//        if (currentTimer.milliseconds() > 1500 && motorL.getCurrent() >= 2.1 && mode == Mode.ON && isOverCurrent) {
-//            isOverCurrent = false;
-//            mode = Mode.OFF
-//        } else if (isOverCurrent && currentTimer.milliseconds() > 1500 && motorL.getCurrent() < 1.7) {
-//            isOverCurrent = false
-//        }
-//
-//        if (mode == Mode.REVERSED && !reversed) {
-//            mode = Mode.ON
-//        }
+        if (!isOverCurrent && motor.isOverCurrent() && mode == Mode.ON) {
+            isOverCurrent = true
+            currentTimer.reset()
+        }
+
+        if (isOverCurrent && currentTimer.milliseconds() > 150 && motor.getCurrent() >= 4.2 && mode == Mode.ON) {
+            isOverCurrent = false;
+            mode = Mode.OFF
+        } else if (isOverCurrent && currentTimer.milliseconds() > 200 && motor.getCurrent() < 4.0) {
+            isOverCurrent = false
+        }
 
         telemetry.addData("Intake Mode", mode.name)
-//        telemetry.addData("Intake current", motorL.getCurrent())
+        telemetry.addData("Intake current", motor.getCurrent())
     }
 
     fun on() {
         mode = Mode.ON
-    }
-
-    fun transfer() {
-        mode = Mode.SHOOTING
     }
 
     fun off() {
@@ -76,10 +65,10 @@ class Intake(hardwareMap: HardwareMap, telemetry: Telemetry) : Subsystem(hardwar
     }
 
     fun toggle() {
-        mode = if (mode == Mode.ON) {
-            Mode.OFF
-        } else {
+        mode = if (mode == Mode.OFF) {
             Mode.ON
+        } else {
+            Mode.OFF
         }
     }
 }

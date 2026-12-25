@@ -83,7 +83,7 @@ open class TPAuto(
 
         val auto = Groups.sequential(
             PedroCommands.follow(follower, startToOffWall()),
-            Commands.instant { intake.transfer() },
+            Commands.instant { intake.on() },
             Commands.waitMs(2000.0),
             Commands.instant { gate.open() },
             Commands.waitMs(5000.0),

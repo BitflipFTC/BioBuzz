@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop
 
 import club.bitflip.utils.TelemetryImplUpstreamSubmission
+import club.bitflip.utils.hardware.ServoEx
 import com.bylazar.telemetry.JoinedTelemetry
 import com.bylazar.telemetry.PanelsTelemetry
 import com.bylazar.utils.LoopTimer
@@ -29,6 +30,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Flowertake
 import org.firstinspires.ftc.teamcode.subsystems.Gate
 import org.firstinspires.ftc.teamcode.subsystems.Intake
 import org.firstinspires.ftc.teamcode.subsystems.Shooter
+import org.firstinspires.ftc.teamcode.subsystems.Transfer
 import org.firstinspires.ftc.teamcode.subsystems.Turret
 
 @TeleOp(name = "buzz light-year")
@@ -37,20 +39,26 @@ class Full : LinearOpMode() {
     lateinit var gate: Gate
     lateinit var shooter : Shooter
     lateinit var intake : Intake
+    lateinit var transfer : Transfer
     lateinit var flowertake : Flowertake
     lateinit var turret : Turret
     lateinit var follower : Follower
 
     fun shoot() : Command = Groups.sequential(
-        Commands.instant {intake.transfer()},
-        Commands.waitMs(100.0),
-        Commands.instant { gate.open() },
-        Commands.waitMs(800.0),
+        Commands.instant {gate.open()},
+        Commands.waitMs(60.0),
+        Commands.instant { transfer.on() },
+        Commands.instant {intake.on()},
+        Commands.waitMs(500.0),
+        Commands.instant { transfer.off() },
+        Commands.waitMs(60.0),
         Commands.instant { gate.close() },
-        Commands.instant { intake.on() }
     )
 
     override fun runOpMode() {
+        val light = ServoEx("light")
+        light.scaleRange(0.05,0.95)
+        light.position = 0.5
         var fieldCentric = false;
         Scheduler.reset()
 
@@ -60,8 +68,8 @@ class Full : LinearOpMode() {
             factory.mirrorAroundPoint(70.75, 70.75)
         }
 
-        val startPos = factory.of(83.0, 132.0, 90.0)
-        val oppositePos = factory.of(83.0, 9.5, 270.0)
+        val startPos = factory.of(83.0, 132.0, 270.0)
+        val oppositePos = factory.of(83.0, 9.5, 90.0)
 
         telemetry =
             JoinedTelemetry(PanelsTelemetry.ftcTelemetry, TelemetryImplUpstreamSubmission(this))
@@ -69,17 +77,21 @@ class Full : LinearOpMode() {
         gate = Gate(hardwareMap, telemetry)
         shooter = Shooter(hardwareMap, telemetry)
         intake = Intake(hardwareMap, telemetry)
+        transfer = Transfer(hardwareMap, telemetry)
         flowertake = Flowertake(hardwareMap, telemetry)
         turret = Turret(hardwareMap, telemetry)
         Turret.USE_SOTM = true
         follower = Constants.create(hardwareMap)
-
+//
         follower.setPose(OpModeStorage.savedPose ?: startPos)
         Drawing.init()
 
-        val subsystems = listOf(gate, shooter, intake, flowertake, turret)
+        val subsystems = listOf(gate, shooter, intake, flowertake, turret, transfer)
 
         var alliance: Alliance? = OpModeStorage.savedAlliance
+
+        light.position = 0.2975
+        turret.position = 0.55
 
         while (opModeInInit()) {
             if (gamepad1.crossWasPressed()) {
@@ -161,16 +173,8 @@ class Full : LinearOpMode() {
 
             if (gamepad1.yWasPressed()) {
                 // flat against wall
-                shooter.targetFlywheelRPM = 3000.0
+                shooter.targetFlywheelRPM = 3050.0
             }
-
-//            if (gamepad1.rightTriggerWasPressed()) {
-//                gate.open()
-//            }
-//
-//            if (gamepad1.rightTriggerWasReleased()) {
-//                gate.close()
-//            }
 
             if (gamepad1.rightTriggerWasPressed()) {
                 shoot().schedule()
@@ -182,14 +186,6 @@ class Full : LinearOpMode() {
 
             if (gamepad1.dpadDownWasPressed()) {
                 shooter.targetFlywheelRPM -= 125.0 / 2
-            }
-
-            if (gamepad1.dpadRightWasPressed()) {
-                flowertake.offset += 0.0025
-            }
-
-            if (gamepad1.dpadLeftWasPressed()) {
-                flowertake.offset -= 0.0025
             }
 
             if (gamepad1.startWasPressed()) {
@@ -206,7 +202,7 @@ class Full : LinearOpMode() {
 
             if (gamepad1.left_trigger >= 0.25) {
                 turret.trackGoal()
-                shooter.setTargetState(turret.shooterDistance)
+//                shooter.setTargetState(turret.shooterDistance)
             }
 
             subsystems.forEach { it.loop() }

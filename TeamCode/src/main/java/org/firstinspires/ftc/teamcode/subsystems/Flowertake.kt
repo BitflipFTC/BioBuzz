@@ -9,8 +9,8 @@ class Flowertake(hardwareMap: HardwareMap, telemetry: Telemetry) :
     Subsystem(hardwareMap, telemetry) {
 
     enum class Mode(val position: Double) {
-        DOWN(0.53),
-        UP(0.63)
+        DOWN(0.22),
+        UP(1.0)
     }
 
     private val servo = ServoEx("flower")

@@ -112,7 +112,13 @@ class Turret(hardwareMap: HardwareMap, telemetry: Telemetry) :
         // Turret angle change per degree of servo rotation (turret_deg / servo_deg).
         // Example: a 24T servo pinion driving a 48T turret gear is 0.5.
         // Change when: gearing is added or changed between the servos and turret.
-        private const val TURRET_GEAR_RATIO = 0.9935897
+        private const val TURRET_GEAR_RATIO = 1.5102975
+
+        // turret is 69
+        // gear to turret is 44
+        // gear to servo is 19
+        // gear on servo is 45
+
 
         // Full servo travel from position 0.0 to 1.0.
         // Change when: the servo is not actually 320 degrees.
@@ -120,7 +126,7 @@ class Turret(hardwareMap: HardwareMap, telemetry: Telemetry) :
 
         // Servo position that points the turret at 0 degrees.
         // Change when: the mechanical center is not at position 0.5.
-        private const val SERVO_CENTER_POSITION = 0.5
+        var SERVO_CENTER_POSITION = 0.5
 
         // Lowest usable servo position.
         // Change when: the mechanism hits a hard stop before 0.025.
@@ -136,19 +142,19 @@ class Turret(hardwareMap: HardwareMap, telemetry: Telemetry) :
 
         // Lower turret angle limit derived from SERVO_MIN_POSITION and gear ratio.
         // Change only by changing the servo constants or TURRET_GEAR_RATIO.
-        private const val TURRET_MIN_DEGREES =
+        var TURRET_MIN_DEGREES =
             (SERVO_MIN_POSITION - SERVO_CENTER_POSITION) * TURRET_RANGE_DEGREES
 
         // Upper turret angle limit derived from SERVO_MAX_POSITION and gear ratio.
         // Change only by changing the servo constants or TURRET_GEAR_RATIO.
-        private const val TURRET_MAX_DEGREES =
+        var TURRET_MAX_DEGREES =
             (SERVO_MAX_POSITION - SERVO_CENTER_POSITION) * TURRET_RANGE_DEGREES
 
         // Direction the shooter points when the servo is centered, relative
         // to the robot's forward direction.
         // Change when: the shooter is mounted at a different angle, or the
         // turret's mechanical zero is offset.
-        private const val MOUNT_OFFSET_DEGREES = 180.0
+        private const val MOUNT_OFFSET_DEGREES = 0.0
     }
 
     private val turret1 = ServoEx("turret1", 0.001)
@@ -259,8 +265,8 @@ class Turret(hardwareMap: HardwareMap, telemetry: Telemetry) :
     // Servo position.
     var position = 0.0
         set(newPosition) {
-            turret1.position = newPosition
-            turret2.position = newPosition
+            turret1.position = 1- newPosition
+            turret2.position = 1 - newPosition
             field = newPosition
         }
 
